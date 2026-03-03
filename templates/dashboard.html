@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Agent Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <h1>Voice Agent Dashboard</h1>
+    <div id="metrics">
+        <h2>Real-Time Metrics</h2>
+        <ul>
+            <li>Chunks Processed: <span id="chunks_processed">0</span></li>
+            <li>Avg ASR Time: <span id="avg_asr_time">0.0</span> s</li>
+            <li>Avg Confidence: <span id="avg_confidence">0.0</span></li>
+            <li>Avg LLM Time: <span id="avg_llm_time">0.0</span> s</li>
+            <li>Last Model: <span id="last_model">-</span></li>
+            <li>Current Domain: <span id="current_domain">general</span></li>
+        </ul>
+    </div>
+
+    <div id="recent">
+        <h2>Recent Chunks (latest first)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Time</th>
+                    <th>ASR(s)</th>
+                    <th>LLM(s)</th>
+                    <th>Conf</th>
+                    <th>Model</th>
+                    <th>Domain</th>
+                </tr>
+            </thead>
+            <tbody id="recent_body">
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function fmtTime(ts) {
+            if (!ts) return '-';
+            const d = new Date(ts * 1000);
+            return d.toLocaleTimeString();
+        }
+
+        function renderRecent(recent) {
+            const body = document.getElementById('recent_body');
+            body.innerHTML = '';
+            const rows = (recent || []).slice().reverse(); // latest first
+            for (const r of rows) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${r.id}</td>
+                    <td>${fmtTime(r.timestamp)}</td>
+                    <td>${r.asr_time != null ? r.asr_time.toFixed(3) : '-'}</td>
+                    <td>${r.llm_time != null ? r.llm_time.toFixed(3) : '-'}</td>
+                    <td>${r.confidence != null ? r.confidence.toFixed(3) : '-'}</td>
+                    <td>${r.model || '-'}</td>
+                    <td>${r.domain || '-'}</td>
+                `;
+                body.appendChild(tr);
+            }
+        }
+
+        async function fetchMetrics() {
+            try {
+                    const response = await fetch('metrics');
+                const data = await response.json();
+                document.getElementById('chunks_processed').textContent = data.chunks_processed;
+                document.getElementById('avg_asr_time').textContent = data.avg_asr_time;
+                document.getElementById('avg_confidence').textContent = data.avg_confidence;
+                document.getElementById('avg_llm_time').textContent = data.avg_llm_time;
+                document.getElementById('last_model').textContent = data.last_model || '-';
+                document.getElementById('current_domain').textContent = data.current_domain || '-';
+                renderRecent(data.recent_chunks || []);
+            } catch (err) {
+                console.error('metrics fetch error', err);
+            }
+        }
+
+        setInterval(fetchMetrics, 1000); // Refresh metrics every second
+        fetchMetrics();
+    </script>
+</body>
+</html>

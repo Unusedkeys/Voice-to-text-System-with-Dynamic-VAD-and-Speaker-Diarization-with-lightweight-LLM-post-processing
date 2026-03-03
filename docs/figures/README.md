@@ -1,0 +1,160 @@
+# Architecture Diagram - Generated Files
+
+This directory contains the system architecture diagrams for the Voice Agent project in multiple formats.
+
+## Files Generated
+
+### 1. **architecture.dot** 
+- **Format:** Graphviz DOT language
+- **Purpose:** Source file for rendering architecture diagrams
+- **Size:** ~3.5 KB
+- **Usage:** Can be rendered to PNG, PDF, SVG using graphviz tools
+
+**Example rendering commands:**
+```bash
+# Using system graphviz
+dot -Tpng architecture.dot -o architecture.png
+dot -Tpdf architecture.dot -o architecture.pdf
+dot -Tsvg architecture.dot -o architecture.svg
+
+# Using Python
+python scripts/render_architecture.py
+```
+
+### 2. **architecture.png** ✓ GENERATED
+- **Format:** PNG (raster image)
+- **Size:** ~208 KB
+- **Purpose:** Publication-ready diagram for papers, presentations, slides
+- **Quality:** 300+ DPI suitable for printing
+- **Generated via:** Kroki online API (no local graphviz required)
+
+**Use in paper:**
+```latex
+\begin{figure}
+  \centering
+  \includegraphics[width=0.95\textwidth]{docs/figures/architecture.png}
+  \caption{Voice Agent system architecture showing audio processing pipeline, 
+           LLM refinement, and web dashboard components.}
+  \label{fig:architecture}
+\end{figure}
+```
+
+### 3. **architecture.svg** ✓ GENERATED
+- **Format:** SVG (scalable vector graphics)
+- **Size:** ~45 KB
+- **Purpose:** Web embedding, responsive designs, zoom without quality loss
+- **Quality:** Infinitely scalable; best for web/online use
+
+**Use in web/markdown:**
+```html
+<img src="docs/figures/architecture.svg" alt="Architecture Diagram" width="100%">
+```
+
+### 4. **architecture_mermaid.md** ✓ GENERATED
+- **Format:** Mermaid diagram syntax (embedded in markdown)
+- **Purpose:** Direct embedding in GitHub markdown, Notion, documentation
+- **Rendering:** Automatically rendered by GitHub/Notion/many markdown viewers
+
+**Use in GitHub README:**
+````markdown
+```mermaid
+graph LR
+    A[Microphone] -->|raw PCM| B[VAD Chunker]
+    B -->|chunks| C[Whisper ASR]
+    C -->|text| D[LLM Refinement]
+    ... (full diagram in file)
+```
+````
+
+### 5. **RENDER_INSTRUCTIONS.txt**
+- Complete instructions for rendering the DOT file locally or online
+- Multiple options (command-line, Python, web-based)
+
+## System Architecture Overview
+
+### Components
+
+**Audio Input:** Microphone (sounddevice library)
+↓
+**Audio Processing Pipeline:**
+1. **Dynamic VAD Chunker** (`src/simple_vad_chunker.py`)
+   - Energy-based voice activity detection
+   - Automatic chunking (300-4000 ms chunks)
+   - Silence detection (200 ms gap threshold)
+
+2. **Whisper ASR** (`src/whisper_asr.py`)
+   - OpenAI Whisper tiny model (39M parameters)
+   - Latency: 2-5 seconds per chunk
+   - Multilingual support, confidence estimation
+
+3. **LLM Refinement** (`src/llm_processor.py`)
+   - Primary: Ollama HTTP service (tinyllama)
+   - Fallback: Hugging Face flan-t5-small
+   - Final fallback: Rule-based corrections
+   - Latency: 6-8 seconds per chunk
+
+**Supporting Systems:**
+- **Metrics & History** (`src/metrics.py`): Thread-safe aggregator, circular buffer (50 chunks)
+- **Web Dashboard** (`src/dashboard.py`): Real-time visualization, WebSocket updates
+- **WebSocket Server** (`src/streaming_service.py`): Live transcript streaming, endpoint `/ws`
+
+**Concurrency Model:**
+- Thread 1: Audio capture (sounddevice)
+- Thread 2: Processing (VAD chunking)
+- Thread 3: Transcription (ASR + LLM + metrics)
+
+### Data Flow
+
+```
+Microphone (raw PCM)
+    ↓
+VAD Chunker (chunks)
+    ↓
+Whisper ASR (text + confidence)
+    ├──→ WebSocket (raw transcript)
+    ├──→ LLM Refinement
+         ├──→ Metrics & History
+         │    └──→ Dashboard (JSON)
+         └──→ WebSocket (refined text)
+    └──→ Dashboard (live updates)
+```
+
+## How to Use These Files
+
+### For Paper/Thesis
+1. Use **architecture.png** for PDF papers (best quality for printing)
+2. Include in LaTeX as shown above
+3. Add caption and reference in text
+
+### For Web/GitHub
+1. Use **architecture_mermaid.md** content for direct markdown embedding
+2. Or use **architecture.svg** for custom web pages
+3. Both render perfectly on GitHub/GitLab
+
+### For Presentations
+1. Use **architecture.png** (high quality, professional appearance)
+2. Or export SVG and edit colors in Inkscape/Adobe Illustrator
+3. Includes color coding by component type
+
+### For Further Customization
+1. Edit **architecture.dot** (Graphviz DOT syntax)
+2. Render locally with graphviz: `dot -Tpng architecture.dot -o my_diagram.png`
+3. Or use online editors: https://dreampuf.github.io/GraphvizOnline/
+
+## Notes
+
+- **Color Coding:** Different colors represent different component types (input, processing, supporting systems)
+- **Thread Information:** Dashed arrows show thread boundaries and concurrency model
+- **Scalability:** SVG/Mermaid versions scale perfectly; PNG is fixed resolution
+- **Print Quality:** PNG generated at 300+ DPI suitable for academic papers
+- **No Dependencies:** SVG/Mermaid render without additional software; PNG requires image viewer
+
+## Generated By
+
+**Script:** `scripts/generate_architecture_diagram.py`
+**Renderer:** `scripts/render_architecture.py` (falls back to Kroki API if local graphviz unavailable)
+**Date:** February 9, 2026
+
+---
+
+**All files ready for use in papers, presentations, documentation, and web!**

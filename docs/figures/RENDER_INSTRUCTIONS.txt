@@ -1,0 +1,46 @@
+HOW TO RENDER ARCHITECTURE DIAGRAM
+===================================
+
+The file 'architecture.dot' is in Graphviz DOT format.
+
+Option 1: Command-line (requires graphviz system package)
+----------------------------------------------------------
+# Install graphviz first:
+# Ubuntu/Debian: sudo apt-get install graphviz
+# macOS: brew install graphviz
+# Windows: Download from https://graphviz.org/download/
+
+# Render to PNG:
+dot -Tpng architecture.dot -o architecture.png
+
+# Render to PDF:
+dot -Tpdf architecture.dot -o architecture.pdf
+
+# Render to SVG:
+dot -Tsvg architecture.dot -o architecture.svg
+
+
+Option 2: Python (using python-graphviz package)
+--------------------------------------------------
+pip install graphviz
+
+# Then use the following code:
+from graphviz import Source
+s = Source.from_file('architecture.dot')
+s.render('architecture', format='png', cleanup=True)
+
+
+Option 3: Online
+----------------
+Paste the contents of 'architecture.dot' into:
+https://dreampuf.github.io/GraphvizOnline/
+or
+https://www.edrawsoft.com/diagram-viewer/
+
+This will display the diagram interactively in the browser.
+
+
+Output files created:
+- architecture.png: raster image (for papers, presentations)
+- architecture.pdf: vector format (for LaTeX papers)
+- architecture.svg: scalable vector (for web)

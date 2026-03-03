@@ -1,0 +1,43 @@
+﻿Loading Whisper ASR (may take a moment)...
+.\voice_agent_env\Scripts\python.exe : 
+At line:1 char:45
++ ... ONUTF8="1"; .\voice_agent_env\Scripts\python.exe tools\simulate_trans ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+≡ƒöä Loading Whisper model 'tiny' (this may take 1-2 minutes)...
+Γ£à Whisper model loaded successfully!
+Initializing LLM Processor...
+Γ£à Ollama service is running!
+Γ£à Using Ollama with tinyllama model
+Γ£à Ollama service is running!
+Loading audio from harvard.wav...
+Audio sample rate: 44100 shape: (809508, 2)
+  0%|          | 0/5059 [00:00<?, ?frames/s]
+ 41%|ΓûêΓûêΓûêΓûê      | 2059/5059 [00:02<00:03, 814.08frames/s]
+ 41%|ΓûêΓûêΓûêΓûê      | 2059/5059 [00:02<00:03, 813.75frames/s]
+
+Raw ASR output:
+  Text: Cash through the sky Cash through the sky What's up for? Cash through the sky Cash through the sky
+  Confidence: 0.95
+  Time: 2.84s
+
+LLM refined output:
+  Text: Corrections made: "What's up for?" was spelled incorrectly in original transcription. Only the corrected text is provided.
+  Confidence: 0.95
+  Domain: general
+  Time: 6.61s
+2026-02-09 02:22:03,285 INFO: Loading Whisper ASR (may take a moment)...
+2026-02-09 02:22:04,108 INFO: Initializing LLM Processor...
+2026-02-09 02:22:08,747 INFO: Loading audio from harvard.wav...
+2026-02-09 02:22:08,762 INFO: Audio sample rate: 44100 shape: (809508, 2)
+2026-02-09 02:22:11,931 INFO: Raw ASR output:
+2026-02-09 02:22:11,932 INFO:   Text: Cash through the sky Cash through the sky What's up for? Cash through the sky Cash through the sky
+2026-02-09 02:22:11,935 INFO:   Confidence: 0.95
+2026-02-09 02:22:11,936 INFO:   Time: 3.17s
+2026-02-09 02:22:20,937 INFO: LLM refined output:
+2026-02-09 02:22:20,937 INFO:   Text: Corrected text: "What's up for?"
+2026-02-09 02:22:20,937 INFO:   Confidence: 0.95
+2026-02-09 02:22:20,937 INFO:   Domain: general
+2026-02-09 02:22:20,937 INFO:   Time: 9.00s

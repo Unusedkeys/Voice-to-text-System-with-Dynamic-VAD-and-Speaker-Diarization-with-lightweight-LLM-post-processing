@@ -1,0 +1,74 @@
+
+digraph VoiceAgentArchitecture {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#E8F4F8", fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10];
+
+    // Input
+    subgraph cluster_input {
+        label="Input";
+        style="dashed";
+        mic [label="Microphone\n(sounddevice)", fillcolor="#FFE6E6"];
+    }
+
+    // Audio Processing Pipeline
+    subgraph cluster_pipeline {
+        label="Audio Processing Pipeline";
+        style="rounded,filled";
+        fillcolor="#F0F0F0";
+        
+        vad [label="Dynamic VAD Chunker\n(src/simple_vad_chunker.py)\n\nConfig:\n- frame_ms: 50\n- energy_threshold: 0.005\n- min_speech_ms: 300\n- max_chunk_ms: 4000", fillcolor="#D4E6F1"];
+        
+        asr [label="Whisper ASR\n(src/whisper_asr.py)\n\nModel: tiny (39M)\nLatency: 2-5s/chunk\nOutput: text + confidence", fillcolor="#AED6F1"];
+        
+        llm [label="LLM Refinement\n(src/llm_processor.py)\n\nPrimary: Ollama tinyllama\nFallback: HF flan-t5-small\nFinal: rule-based", fillcolor="#A9CCE3"];
+    }
+
+    // Supporting Systems
+    subgraph cluster_supporting {
+        label="Supporting Systems";
+        style="rounded,filled";
+        fillcolor="#F0F0F0";
+        
+        metrics [label="Metrics & History\n(src/metrics.py)\n\nThread-safe aggregator\nRecent chunks: circular buffer (50)\nFields: time, confidence, domain, model", fillcolor="#F9E79F"];
+        
+        dashboard [label="Web Dashboard\n(src/dashboard.py)\nTemplate: templates/dashboard.html\n\nEndpoint: /dashboard\nMetrics API: /dashboard/metrics\nRefresh: 1s", fillcolor="#F8BBD0"];
+        
+        ws [label="WebSocket Server\n(src/streaming_service.py)\n\nEndpoint: /ws\nMessages: transcript, refined, timing\nTest page: /test", fillcolor="#E1BEE7"];
+    }
+
+    // Data Flow
+    mic -> vad [label="raw PCM"];
+    vad -> asr [label="chunks (300-4000ms)"];
+    asr -> llm [label="text + confidence"];
+    llm -> metrics [label="refined text + timing"];
+    metrics -> dashboard [label="JSON/metrics"];
+    asr -> ws [label="raw transcript"];
+    llm -> ws [label="refined text"];
+    
+    // Threading
+    subgraph cluster_threads {
+        label="Concurrency (VoiceAgent threads)";
+        style="dashed";
+        fillcolor="white";
+        t1 [label="capture_thread", shape="ellipse"];
+        t2 [label="processing_thread", shape="ellipse"];
+        t3 [label="transcription_thread", shape="ellipse"];
+    }
+    
+    mic -> t1;
+    t1 -> t2 [style="dashed"];
+    t2 -> t3 [style="dashed"];
+    t3 -> ws;
+
+    // Legend
+    subgraph cluster_legend {
+        label="Legend";
+        style="dashed";
+        leg1 [label="Module/Component"];
+        leg2 [label="Data Flow", shape="none", label="─────"];
+    }
+
+    // Annotation
+    note [shape="note", label="All processing is local.\nNo cloud dependencies.\nPrivacy-preserving by design.", fillcolor="#FFFFCC"];
+}
